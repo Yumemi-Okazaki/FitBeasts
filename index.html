@@ -51,7 +51,7 @@ main{max-width:1240px;margin:0 auto;padding:30px max(4vw,16px) 70px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
 .soft{background:var(--soft);border-radius:14px;padding:12px 14px}
 .hab{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--tc) 30%,var(--card)) 0 38%,color-mix(in srgb,var(--tc) 12%,var(--card)) 39% 100%);aspect-ratio:4/3;width:100%;display:grid;place-items:center}
-.hab .crt{width:min(78%,300px);height:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.18))}
+.hab .crt{position:absolute;left:50%;width:auto;max-width:none;transform:translateX(calc(-50% + var(--x,0%))) scale(var(--s,1));filter:drop-shadow(0 6px 8px rgba(0,0,0,.16))}
 .badge{display:inline-flex;align-items:center;border-radius:99px;padding:3px 12px;font-weight:800;font-size:14px;background:var(--tc);color:#fff;white-space:nowrap}
 .nm{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:14px}
 .nm h2{font-size:clamp(28px,3.6vw,40px)}
@@ -338,8 +338,10 @@ const nf=n=>Math.round(n).toLocaleString('es-CL');
 const fmtDur=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+':'+pad(m):m)+':'+pad(s%60)};
 const exById=id=>EXB.find(e=>e.id===id)||(S&&S.customEx||[]).find(e=>e.id===id);
 
-function creature(line,stage,o={}){const L=LINES[line]||LINES.byrock,n=L.names[stage-1];
-  return`<img class="crt${o.sil?' sil':''}" src="${CIMG[n.toLowerCase()]}" alt="${o.sil?'Forma desconocida':esc(n)}" draggable="false">`}
+/* recuadro de Inicio: [alto %, base %, ajuste horizontal %, escala, base del dibujo %] — pies abajo y cabeza arriba */
+const HFR={bananey:[112.0,0.0,0.0,1,100.0],bawakey:[100.0,0.0,0.0,1,100.0],byflame:[100.0,0.0,0.1,1,100.0],byhorn:[100.0,0.0,0.0,1,100.0],byrock:[100.0,0.0,0.1,1,100.0],floribelle:[109.9,0.0,0.0,1,100.0],foresteed:[100.0,0.0,0.0,1,100.0],mudhose:[100.0,0.0,-0.1,1,100.0],mudpond:[125.8,0.0,0.0,1,100.0],mudtusk:[103.6,0.0,0.0,1,100.0],napkey:[100.0,0.0,0.0,1,100.0],pyraphim:[108.4,0.0,0.0,1,100.0],pyrixie:[102.0,0.0,0.1,1,100.0],shroomette:[100.0,0.0,0.0,1,100.0],twirlsprout:[100.0,0.0,0.0,1,100.0],wispix:[121.2,0.0,0.0,.8,58.8],zebush:[100.3,-0.3,0.1,1,99.8],zeleaf:[103.6,0.0,-0.1,1,100.0]};
+function creature(line,stage,o={}){const L=LINES[line]||LINES.byrock,n=L.names[stage-1],k=n.toLowerCase(),f=o.home&&HFR[k];
+  return`<img class="crt${o.sil?' sil':''}" src="${CIMG[k]}" alt="${o.sil?'Forma desconocida':esc(n)}" draggable="false"${f?` style="height:${f[0]}%;bottom:${f[1]}%;--x:${f[2]}%;--s:${f[3]};transform-origin:50% ${f[4]}%"`:''}>`}
 
 
 const TECH={bench:['Pecho, tríceps y hombro anterior',['Escápulas juntas y pies firmes en el suelo','Baja la barra controlada hasta la parte baja del pecho','Empuja hacia arriba sin despegar los glúteos del banco']],
@@ -565,7 +567,7 @@ V.inicio=()=>{const D=derive(),p=S.profile,L=LINES[p.line],t=today();
   const lo=xpFor(D.lvl),hi=xpFor(D.lvl+1),xpp=D.lvl>=100?100:(D.xp-lo)/(hi-lo)*100;
   const xt=dayXP(t).reduce((a,x)=>a+x[1],0),rem=target()+burned(t)-eaten(t),tr=tier(t),hs=habits(),hd=hs.filter(h=>hN(t,h.id)).length;
   return`<div class="grid g2">
-  <section class="card"><div class="hab">${creature(p.line,D.shown)}</div>
+  <section class="card"><div class="hab">${creature(p.line,D.shown,{home:1})}</div>
    <div class="nm"><h2>${esc(cname(D.shown))}</h2><span class="badge">${esc(L.type)}</span><span class="lv">Nv. ${D.lvl}</span></div>
    <div class="row sp sm mut" style="margin:8px 0 6px"><span>Experiencia</span><span class="num">${nf(D.xp)} XP${D.lvl<100?' · faltan '+nf(hi-D.xp):''}</span></div>
    <div class="bar"><i style="width:${xpp}%"></i></div>${condRows(D)}</section>
