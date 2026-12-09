@@ -1,5 +1,5 @@
-const C='fitbeasts-v2';
-const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./img/bananey.webp','./img/bawakey.webp','./img/byflame.webp','./img/byhorn.webp','./img/byrock.webp','./img/floribelle.webp','./img/foresteed.webp','./img/mudhose.webp','./img/mudpond.webp','./img/mudtusk.webp','./img/napkey.webp','./img/pyraphim.webp','./img/pyrixie.webp','./img/shroomette.webp','./img/twirlsprout.webp','./img/wispix.webp','./img/zebush.webp','./img/zeleaf.webp'];
+const C='fitbeasts-v3';
+const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{
