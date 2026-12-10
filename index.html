@@ -490,7 +490,7 @@ function cur(){let w=null;for(const x of S.weights)if(!w||x.d>w.d)w=x;return w?w
 const bmr=()=>{const p=S.profile;return 10*cur()+6.25*p.height-5*p.age+(p.sex==='m'?5:-161)};
 const tdee=()=>Math.round(bmr()*Number(S.profile.act));
 const floorK=()=>S.profile.sex==='m'?1500:1200;
-const target=()=>Math.max(floorK(),tdee()-S.profile.deficit);
+const target=()=>Math.max(0,tdee()-S.profile.deficit);
 const byDay=(a,d)=>a.filter(x=>x.d===d);
 const eaten=d=>byDay(S.foods,d).reduce((a,f)=>a+f.kcal,0);
 const macros=d=>byDay(S.foods,d).reduce((a,f)=>({p:a.p+(f.p||0),c:a.c+(f.c||0),g:a.g+(f.g||0)}),{p:0,c:0,g:0});
@@ -620,7 +620,7 @@ V.dailies=()=>{const d=day,e=eaten(d),b=burned(d),tg=target(),M=macros(d),MT=mac
   <div class="grid g2">
   <section class="card">
    <div class="kc"><div><div class="big">${nf(e)}</div><div class="sm mut">Consumidas</div></div>${ring(tg+b-e,tg+b)}<div><div class="big">${nf(b)}</div><div class="sm mut">Quemadas</div></div></div>
-   <p class="sm mut" style="text-align:center;margin:6px 0 0">Meta ${nf(tg)} kcal + entrenos · mantención ≈ ${nf(tdee())} kcal</p>
+   <p class="sm mut" style="text-align:center;margin:6px 0 0">Meta ${nf(tg)} kcal = mantención ≈ ${nf(tdee())} − déficit ${nf(S.profile.deficit)} (+ entrenos)</p>${tg<floorK()?`<p class="sm" style="text-align:center;margin:4px 0 0;color:var(--red)">Tu meta está bajo el mínimo recomendado de ${nf(floorK())} kcal. Considera un déficit menor.</p>`:''}
    <div class="mac">${[['p','Proteínas','pc'],['c','Carbohidratos','cc'],['g','Grasas','gc']].map(([k,n,c])=>`<div><div class="sm b">${n}</div><div class="tr"><i style="width:${Math.min(100,M[k]/MT[k]*100)}%;background:var(--${c})"></i></div><div class="sm num mut">${Math.round(M[k])} / ${MT[k]} g</div></div>`).join('')}</div>
    <div class="soft" style="margin-top:16px"><div class="row sp"><b>Nivel de déficit</b><span class="sm mut">XP por el nivel más alto que alcances</span></div>
     <div class="tiers">${TIERS.map((v,i)=>`<div class="${trr>i?(tr?'on':'pend'):''}">${v>=1000?'1.000+':v}<small>+${TXP[i]} XP</small></div>`).join('')}</div><p class="sm" style="margin:8px 0 0">${tierMsg}</p></div>
@@ -792,7 +792,7 @@ V.companero=()=>{const D=derive(),p=S.profile,L=LINES[p.line];
   <section class="card"><div class="dex">${[1,2,3].map(st=>{const got=st<=D.shown;return`<div class="stg">${creature(p.line,st,{sil:!got})}<h3>${got?esc(cname(st)):'???'}</h3><div class="sm mut">${st===1?'Inicial':`Nv. ${EVO[st-2].lv} + ${EVO[st-2].p*100}% meta`}</div></div>`}).join('')}</div>
   ${condRows(D)}</section>
   <section class="card" style="margin-top:20px"><h3>Cambiar de compañero</h3><p class="sm mut" style="margin:4px 0 12px">Tu nivel, etapa y puntos de estadística se mantienen; cambian las estadísticas base de la especie.</p><div class="pick">${Object.keys(LINES).map(k=>`<button data-line="${k}" aria-pressed="${k===p.line}">${creature(k,1)}${esc(LINES[k].names[0])}<div class="sm mut">${esc(LINES[k].type)}</div></button>`).join('')}</div></section>
-  <section class="card" style="margin-top:20px"><h3>Perfil y meta calórica</h3>${profForm(p)}<p class="sm mut" style="margin:12px 0 0">Mantención = Mifflin‑St Jeor × actividad. Si registras tus entrenos, elige «Sedentario» para no contar el ejercicio dos veces. Meta = mantención − déficit, con mínimo de 1.200 kcal (mujer) o 1.500 kcal (hombre). Es una estimación: si tienes alguna condición médica, revisa tu plan con un profesional.</p>
+  <section class="card" style="margin-top:20px"><h3>Perfil y meta calórica</h3>${profForm(p)}<p class="sm mut" style="margin:12px 0 0">Mantención = Mifflin‑St Jeor × actividad. Si registras tus entrenos, elige «Sedentario» para no contar el ejercicio dos veces. Meta = mantención − déficit. Si queda bajo 1.200 kcal (mujer) o 1.500 kcal (hombre), la app te avisa: comer menos que eso por tiempo prolongado no se recomienda sin supervisión. Es una estimación: si tienes alguna condición médica, revisa tu plan con un profesional.</p>
   <div class="row" style="margin-top:16px" id="rz"><button class="btn alt" id="reset">Borrar todos mis datos</button></div></section>
   <section class="card" style="margin-top:20px"><h3>Respaldo de datos</h3><p class="sm mut" style="margin:4px 0 12px">Tus datos viven en este dispositivo. Descarga un respaldo de vez en cuando, o úsalo para pasar tu progreso a otro teléfono.</p>
   <div class="row"><button class="btn alt" id="bdl">Descargar respaldo</button><button class="btn alt" id="bcp">Copiar respaldo</button><label class="btn alt" style="display:inline-flex">Importar respaldo<input type="file" id="bim" accept=".json,application/json" style="display:none"></label></div><p class="sm" id="bmsg" style="margin:10px 0 0"></p></section>`};
