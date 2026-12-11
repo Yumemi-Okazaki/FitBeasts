@@ -657,14 +657,15 @@ function foodPicker(meal){let cat='rec',sel=null,qty=1,ui=0;
   const recent=()=>{const seen=new Set(),out=[];for(let i=S.foods.length-1;i>=0&&out.length<15;i--){const f=S.foods[i],k=f.fid||f.name;if(seen.has(k))continue;seen.add(k);const o=all().find(x=>x.id===f.fid);out.push(o||{id:'r'+i,n:f.name,st:'',cat:'mine',k:Math.round(f.kcal/(f.qty||1)),p:(f.p||0)/(f.qty||1),c:(f.c||0)/(f.qty||1),g:(f.g||0)/(f.qty||1),u:[[f.por||'1 porción',100]]})}return out};
   const pair=f=>f.st?FOODS.find(x=>x.n===f.n&&x.st&&x.st!==f.st):null;
   modal(`<div class="row sp nw"><h2>Agregar a ${esc(meal)}</h2><button class="x" id="mx" aria-label="Cerrar">×</button></div>
-   <input id="fq" type="search" placeholder="Buscar: arroz cocido, pechuga, marraqueta…" style="margin-top:12px" autocomplete="off">
+   <div class="row nw" style="margin-top:12px;gap:8px"><input id="fq" type="search" placeholder="Buscar: arroz cocido, pechuga, marraqueta…" autocomplete="off" style="flex:1"><button type="button" class="btn alt" id="scanb" aria-label="Escanear código de barras" title="Escanear código de barras"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M16 8v8"/></svg></button></div>
+   <div id="scan"></div>
    <div class="chips" style="margin-top:10px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px" id="fc">${[['rec','Recientes'],['all','Todos'],...Object.entries(FCAT),['mine','Mis alimentos']].map(([k,v])=>`<button class="chip" data-c="${k}" aria-pressed="${k===cat}">${v}</button>`).join('')}</div>
    <div id="fsel"></div><div class="flist" id="fl"></div>
-   <details style="margin-top:12px"><summary class="b" style="cursor:pointer;min-height:36px">Crear alimento propio</summary><form class="f" id="cf" style="margin-top:10px"><label style="grid-column:1/-1">Nombre<input id="cn" maxlength="50" required></label><label>Porción<input id="cp" maxlength="30" value="1 porción"></label><label>Gramos de la porción<input id="cgm" type="number" min="1" max="2000" value="100"></label><label>Calorías por porción<input id="ck" type="number" min="0" max="5000" required></label><label>Proteína g<input id="cpr" type="number" min="0" step="0.1" value="0"></label><label>Carbohidratos g<input id="cc" type="number" min="0" step="0.1" value="0"></label><label>Grasa g<input id="cg" type="number" min="0" step="0.1" value="0"></label><button class="btn">Guardar y agregar</button></form></details>
+   <details style="margin-top:12px" id="cfd"><summary class="b" style="cursor:pointer;min-height:36px">Crear alimento propio</summary><form class="f" id="cf" style="margin-top:10px"><label style="grid-column:1/-1">Nombre<input id="cn" maxlength="50" required></label><label>Porción<input id="cp" maxlength="30" value="1 porción"></label><label>Gramos de la porción<input id="cgm" type="number" min="1" max="2000" value="100"></label><label>Calorías por porción<input id="ck" type="number" min="0" max="5000" required></label><label>Proteína g<input id="cpr" type="number" min="0" step="0.1" value="0"></label><label>Carbohidratos g<input id="cc" type="number" min="0" step="0.1" value="0"></label><label>Grasa g<input id="cg" type="number" min="0" step="0.1" value="0"></label><input type="hidden" id="cbc"><p class="sm mut" id="csrc" style="grid-column:1/-1;margin:0"></p><button class="btn">Guardar y agregar</button></form></details>
    <p class="sm mut" style="margin:10px 0 0">Valores aproximados de tablas públicas de composición de alimentos. Si pesaste el alimento antes de cocinarlo, elige «crudo»; si lo pesaste ya preparado, «cocido».</p>`,'Agregar alimento');
   const list=()=>{const q=normS($('#fq').value.trim());
     let a=cat==='rec'?recent():cat==='mine'?S.customFoods:cat==='all'?all():FOODS.filter(f=>f.cat===cat);
-    if(q){const w=q.split(/\s+/);a=all().filter(f=>{const h=normS(f.n+' '+f.st+' '+(FCAT[f.cat]||''));return w.every(x=>h.includes(x))})}
+    if(q){const w=q.split(/\s+/);a=all().filter(f=>{const h=normS(f.n+' '+f.st+' '+(FCAT[f.cat]||'')+' '+(f.bc||''));return w.every(x=>h.includes(x))})}
     $('#fl').innerHTML=a.slice(0,120).map((f,i)=>{const u=f.u[0];return`<button class="fo" data-fi="${i}" aria-pressed="${!!sel&&sel.id===f.id}"><span class="grow"><b>${esc(f.n)}</b>${f.st?` <span class="tag" style="background:${f.st==='crudo'?'var(--spa)':'var(--atk)'}">${f.st}</span>`:''}<small>${esc(u[0])}${/ml/.test(u[0])?'':' ('+u[1]+' g)'} · ${nf(f.k)} kcal por 100 ${/ml/.test(u[0])?'ml':'g'}</small></span><span class="num">${nf(f.k*u[1]/100)} kcal</span></button>`}).join('')||`<p class="empty">${cat==='rec'?'Aún no tienes recientes: busca o elige una categoría.':'Sin resultados. Puedes crearlo abajo.'}</p>`;
     $$('[data-fi]').forEach(b=>b.onclick=()=>{sel=a[b.dataset.fi];qty=1;ui=0;detail();$$('[data-fi]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#fsel').scrollIntoView({block:'nearest'})})};
   const detail=()=>{if(!sel){$('#fsel').innerHTML='';return}const U=units(sel),u=U[ui],gm=u[1]*qty,F=v=>v*gm/100,pr=pair(sel);
@@ -681,9 +682,46 @@ function foodPicker(meal){let cat='rec',sel=null,qty=1,ui=0;
     $('#fadd').onclick=()=>{const u=units(sel)[ui],gm=u[1]*qty;S.foods.push({id:uid(),d:day,meal,fid:sel.id,name:fLabel(sel),por:amtTxt(u,qty),qty:1,gm:Math.round(gm),kcal:Math.round(sel.k*gm/100),p:r1(sel.p*gm/100),c:r1(sel.c*gm/100),g:r1(sel.g*gm/100)});closeM();commit(fLabel(sel)+' agregado')}};
   $('#mx').onclick=closeM;$('#fq').oninput=list;
   $$('[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;$$('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));list()});
-  $('#cf').onsubmit=e=>{e.preventDefault();const gm=Math.max(1,Number($('#cgm').value)||100),f100=v=>r1((Number(v)||0)*100/gm);const f={id:'c'+uid(),n:$('#cn').value.trim(),st:'',cat:'mine',k:f100($('#ck').value),p:f100($('#cpr').value),c:f100($('#cc').value),g:f100($('#cg').value),u:[[$('#cp').value.trim()||'1 porción',gm]]};S.customFoods.push(f);sel=f;qty=1;ui=0;detail();$('#fadd').click()};
+  $('#cf').onsubmit=e=>{e.preventDefault();const gm=Math.max(1,Number($('#cgm').value)||100),f100=v=>r1((Number(v)||0)*100/gm);const f={id:'c'+uid(),n:$('#cn').value.trim(),st:'',cat:'mine',k:f100($('#ck').value),p:f100($('#cpr').value),c:f100($('#cc').value),g:f100($('#cg').value),u:[[$('#cp').value.trim()||'1 porción',gm]]};const bc=$('#cbc').value.trim();if(bc){f.bc=bc;const o=S.customFoods.findIndex(x=>x.bc===bc);if(o>=0)S.customFoods.splice(o,1)}S.customFoods.push(f);sel=f;qty=1;ui=0;detail();$('#fadd').click()};
   if(!recent().length){cat='all';$$('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c==='all'))}
-  list()}
+  list();
+  /* ---- código de barras ---- */
+  let stream=null,timer=null;
+  const stopCam=()=>{clearTimeout(timer);timer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}};
+  const fill=(code,d)=>{$('#cfd').open=true;const n=d||{};const gm=n.gm||100,k=v=>v==null?'':r1(v*gm/100);
+    $('#cn').value=n.name||'';$('#cp').value=n.por||'100 g';$('#cgm').value=gm;$('#ck').value=n.k==null?'':Math.round(n.k*gm/100);
+    $('#cpr').value=k(n.p)||0;$('#cc').value=k(n.c)||0;$('#cg').value=k(n.g)||0;$('#cbc').value=code;
+    $('#csrc').innerHTML=d?`Código ${esc(code)}. Datos de <a href="https://world.openfoodfacts.org/product/${encodeURIComponent(code)}" target="_blank" rel="noopener">Open Food Facts</a>: revísalos con la etiqueta antes de guardar.`:`Código ${esc(code)}. Completa los datos con la etiqueta; la próxima vez que lo escanees aparecerá directo.`;
+    $('#cfd').scrollIntoView({block:'start'});$(d&&d.name?'#ck':'#cn').focus()};
+  const lookup=async code=>{code=code.replace(/\D/g,'');if(code.length<6){scanMsg('Ese número no parece un código de barras.');return}stopCam();
+    const mine=S.customFoods.find(x=>x.bc===code);
+    if(mine){$('#scan').innerHTML='';sel=mine;qty=1;ui=0;detail();$('#fsel').scrollIntoView({block:'nearest'});toast(mine.n+' (ya estaba en tus alimentos)');return}
+    scanMsg('Buscando '+code+'…');
+    try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),9000);
+      const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,product_name_es,brands,nutriments,serving_size,serving_quantity',{signal:ctl.signal});clearTimeout(to);
+      const j=await r.json();const P=j&&j.status===1&&j.product;
+      if(!P){$('#scan').innerHTML='';fill(code,null);toast('Producto no encontrado: complétalo una vez con la etiqueta');return}
+      const N=P.nutriments||{},num=v=>v==null||v===''||isNaN(Number(v))?null:Number(v);
+      let kc=num(N['energy-kcal_100g']);if(kc==null&&num(N['energy_100g'])!=null)kc=num(N['energy_100g'])/4.184;
+      const sq=num(P.serving_quantity),nm=[(P.product_name_es||P.product_name||'').trim(),(P.brands||'').split(',')[0].trim()].filter(Boolean).join(' · ').slice(0,50);
+      $('#scan').innerHTML='';fill(code,{name:nm,k:kc,p:num(N.proteins_100g),c:num(N.carbohydrates_100g),g:num(N.fat_100g),gm:sq&&sq>0&&sq<2000?Math.round(sq):100,por:sq&&P.serving_size?('1 porción ('+String(P.serving_size).slice(0,20)+')'):'100 g'})}
+    catch(e){$('#scan').innerHTML='';fill(code,null);toast('Sin conexión con la base de productos: complétalo con la etiqueta')}};
+  const scanMsg=t=>{const m=$('#smsg');if(m)m.textContent=t};
+  $('#scanb').onclick=async()=>{if($('#scan').innerHTML){stopCam();$('#scan').innerHTML='';return}
+    const can='BarcodeDetector' in window&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia;
+    $('#scan').innerHTML=`<div class="soft" style="margin-top:12px">${can?'<video id="svid" playsinline muted style="width:100%;max-height:260px;object-fit:cover;border-radius:12px;background:#000;display:block"></video>':''}
+      <p class="sm" id="smsg" style="margin:8px 0">${can?'Apunta la cámara al código de barras.':'Este navegador no puede leer códigos con la cámara (pasa en iPhone). Escribe el número que aparece bajo las barras.'}</p>
+      <form class="row nw" id="sform" style="gap:8px"><input id="scode" inputmode="numeric" placeholder="Ej: 7802800000000" autocomplete="off" style="flex:1" aria-label="Número del código de barras"><button class="btn">Buscar</button></form></div>`;
+    $('#sform').onsubmit=e=>{e.preventDefault();lookup($('#scode').value)};
+    if(!can)return;
+    try{const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']});
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+      const v=$('#svid');if(!v){stopCam();return}v.srcObject=stream;await v.play();
+      const tick=async()=>{if(!document.body.contains(v)){stopCam();return}
+        try{const c=await det.detect(v);if(c&&c.length){if(navigator.vibrate)navigator.vibrate(60);lookup(c[0].rawValue);return}}catch(e){}
+        timer=setTimeout(tick,250)};tick()}
+    catch(e){stopCam();scanMsg('No se pudo usar la cámara (permiso denegado o no disponible aquí). Escribe el número bajo las barras.')}};
+}
 function quickLog(){const opts=EXB.filter(e=>e.t==='c').concat(S.customEx.filter(e=>e.t==='c'));
   modal(`<div class="row sp nw"><h2>Registro rápido</h2><button class="x" id="mx" aria-label="Cerrar">×</button></div><p class="sm mut" style="margin:4px 0 12px">Para cardio o movilidad sin series. Para pesas usa un entrenamiento completo.</p>
   <form class="f" id="qf"><label style="grid-column:1/-1">Actividad<select id="qa">${EXCAT.filter(c=>c==='Cardio'||c==='Movilidad').map(c=>`<optgroup label="${c}">${opts.filter(e=>e.cat===c).map(e=>`<option value="${esc(e.id)}">${esc(e.n)}</option>`).join('')}</optgroup>`).join('')}</select></label><label>Minutos<input id="qmn" type="number" min="1" max="600" value="30" required></label><label>Distancia km (opcional)<input id="qkm" type="number" min="0" step="0.1" value=""></label><button class="btn" style="grid-column:1/-1">Guardar</button></form><div class="soft sm" id="qe" style="margin-top:12px"></div>`,'Registro rápido');
