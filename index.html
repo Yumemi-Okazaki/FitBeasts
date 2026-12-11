@@ -120,6 +120,8 @@ svg text{font:13px Nunito,sans-serif;fill:var(--mut);paint-order:stroke;stroke:v
 .exa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .exa figure{margin:0;position:relative}
 .exa img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;display:block;background:var(--soft)}
+.exa.one{grid-template-columns:minmax(0,1fr)}
+.exa.one img{aspect-ratio:auto;max-height:60vh;object-fit:contain}
 .exa figcaption{position:absolute;left:8px;top:8px;background:rgba(20,18,24,.78);color:#fff;font-weight:800;font-size:13px;border-radius:99px;padding:2px 10px}
 @media(max-width:600px){.exa{grid-template-columns:minmax(0,1fr)}}
 .cobtn:hover{border-color:var(--tc)}
@@ -1074,7 +1076,7 @@ const MARCAS=[
 ['7803403003431','Rapiditas Tomate','BredenMaster','veg',270,9.3,48,4.5,50],['7804627651248','Salsa Aceituna Morada','Buka','veg',577,.8,7.6,60.1,15],['7801300003417','Sofrito Tomate Apio','Frutos Del Maipo','veg',23,.8,4.5,.2,37],['7804515002879','Tomate Deshidratado','Alto La Cruz','veg',247,11.7,47,1.3,30],
 ['7791876048571','Tomate Triturado','Corper','veg',24,1.1,5,0,130],['7807910031369','Tomates Deshidratados','Cuisine & Co','veg',262,10,49,3,30],['7804610850764','Trío Lechuga','Pura Hoja','veg',16,1.3,2.3,.2,50]
 ].flatMap(f=>{const liq=f[3]==='beb',y=f[9],r1=v=>Math.round(v*10)/10,o={id:'b'+f[0],bc:f[0],n:f[1],m:f[2],cat:f[3],st:y?'crudo':'',k:f[4],p:f[5],c:f[6],g:f[7],src:'off',alt:f[10]?f[10].split('|'):[],an:f[11]||'',u:f[8]?[[liq?'1 porción '+f[8]+' ml':'1 porción',f[8]]]:[[liq?'100 ml':'1 porción',100]]};return y?[o,{...o,id:o.id+'c',st:'cocido',tw:1,y,k:Math.round(f[4]/y),p:r1(f[5]/y),c:r1(f[6]/y),g:r1(f[7]/y),u:[['1 porción',Math.round((f[8]||100)*y)]]}]:[o]});
-/* ejercicios: id, nombre, categoría, tipo (w kg×reps, bw reps, s segundos, c minutos+km), MET para cardio */
+/* ejercicios: id, nombre, categoría, tipo (w kg×reps, bw reps, s segundos, c minutos+km, m solo minutos, cr minutos+repeticiones), MET para cardio */
 const EXCAT=['Pecho','Espalda','Piernas','Hombros','Brazos','Core','Cardio','Movilidad'];
 const CATSTAT={Pecho:'atk',Espalda:'atk',Piernas:'atk',Hombros:'atk',Brazos:'atk',Core:'def',Movilidad:'def',Cardio:'spe'};
 const EXB=[['bench','Press de banca (barra)','Pecho','w'],['incdb','Press inclinado con mancuernas','Pecho','w'],['flydb','Aperturas con mancuernas','Pecho','w'],['pecmac','Press de pecho en máquina','Pecho','w'],['pushup','Flexiones','Pecho','bw'],['dips','Fondos en paralelas','Pecho','bw'],
@@ -1083,11 +1085,11 @@ const EXB=[['bench','Press de banca (barra)','Pecho','w'],['incdb','Press inclin
 ['ohp','Press militar','Hombros','w'],['lat','Elevaciones laterales','Hombros','w'],['facep','Face pull','Hombros','w'],['arnold','Press Arnold','Hombros','w'],
 ['curl','Curl de bíceps con barra','Brazos','w'],['hammer','Curl martillo','Brazos','w'],['tripush','Extensión de tríceps en polea','Brazos','w'],['skull','Press francés','Brazos','w'],
 ['plank','Plancha','Core','s'],['crunch','Abdominales crunch','Core','bw'],['legrai','Elevación de piernas','Core','bw'],['wheel','Rueda abdominal','Core','bw'],['twist','Russian twist','Core','bw'],['mclimb','Mountain climbers','Core','bw'],
-['walk','Caminata','Cardio','c',3.5],['jog','Trote','Cardio','c',7],['run','Correr','Cardio','c',9.8],['bike','Bicicleta','Cardio','c',7.5],['sbike','Bicicleta estática','Cardio','c',6.8],['ellip','Elíptica','Cardio','c',5],['rower','Remo ergómetro','Cardio','c',7],['swim','Natación','Cardio','c',8],['rope','Saltar la cuerda','Cardio','c',11],['hiit','HIIT o circuito','Cardio','c',8],['dance','Baile','Cardio','c',5.5],['stair','Escaladora','Cardio','c',9],
-['yoga','Yoga','Movilidad','c',2.5],['stretch','Estiramientos','Movilidad','c',2.3],['mobhip','Movilidad de cadera y hombros','Movilidad','c',2.5]
+['walk','Caminata','Cardio','c',3.5],['jog','Trote','Cardio','c',7],['run','Correr','Cardio','c',9.8],['bike','Bicicleta','Cardio','c',7.5],['sbike','Bicicleta estática','Cardio','c',6.8],['ellip','Elíptica','Cardio','c',5],['rower','Remo ergómetro','Cardio','c',7],['swim','Natación','Cardio','c',8],['rope','Saltar la cuerda','Cardio','cr',11],['dance','Baile','Cardio','m',5.5],['stair','Escaladora','Cardio','c',9],
+['yoga','Yoga','Movilidad','m',2.5],['stretch','Estiramientos','Movilidad','m',2.3],['mobhip','Movilidad de cadera y hombros','Movilidad','m',2.5]
 ].map(e=>({id:e[0],n:e[1],cat:e[2],t:e[3],met:e[4]||0}));
 const R=(id,name,kind,ex)=>({id,name,kind,ex:ex.map(([e,n,a,b])=>({e,sets:[...Array(n)].map(()=>sDef(e,a,b))}))});
-function sDef(e,a,b){const x=exById(e),t=x?x.t:'w';return t==='c'?{min:a||20,km:b||0}:t==='s'?{sec:a||30}:{kg:b||0,reps:a||10}}
+function sDef(e,a,b){const x=exById(e),t=x?x.t:'w';return t==='m'?{min:a||20}:t==='cr'?{min:a||10,reps:b||0}:t==='c'?{min:a||20,km:b||0}:t==='s'?{sec:a||30}:{kg:b||0,reps:a||10}}
 const PRESETS=()=>[
  R('p_full','Full body principiante','Fuerza',[['goblet',3,10,12],['pushup',3,10],['dbrow',3,10,14],['rdl',3,10,30],['plank',3,40]]),
  R('p_push','Empuje: pecho, hombro y tríceps','Fuerza',[['bench',4,8,40],['incdb',3,10,14],['ohp',3,8,25],['lat',3,12,6],['tripush',3,12,20]]),
@@ -1096,7 +1098,6 @@ const PRESETS=()=>[
  R('p_home','Peso corporal en casa','Fuerza',[['pushup',4,12],['lunge',3,12,0],['pullup',3,6],['crunch',3,15],['mclimb',3,20]]),
  R('p_walk','Caminata activa','Cardio',[['walk',1,40,3.5]]),
  R('p_jog','Trote suave','Cardio',[['jog',1,30,4.5]]),
- R('p_hiit','HIIT 25 minutos','Cardio',[['hiit',1,20],['rope',1,5]]),
  R('p_bike','Bici estática y elíptica','Cardio',[['sbike',1,20,8],['ellip',1,20]]),
  R('p_core','Core express','Core y movilidad',[['plank',3,45],['crunch',3,20],['legrai',3,12],['twist',3,20]]),
  R('p_mob','Movilidad y estiramiento','Core y movilidad',[['mobhip',1,10],['stretch',1,15]]),
@@ -1120,7 +1121,8 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const kgF=n=>r1(n).toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1});
 const nf=n=>Math.round(n).toLocaleString('es-CL');
 const fmtDur=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+':'+pad(m):m)+':'+pad(s%60)};
-const exById=id=>EXB.find(e=>e.id===id)||(S&&S.customEx||[]).find(e=>e.id===id);
+const EXOLD={hiit:{id:'hiit',n:'Circuito (antiguo)',cat:'Cardio',t:'c',met:8}};
+const exById=id=>EXB.find(e=>e.id===id)||(S&&S.customEx||[]).find(e=>e.id===id)||EXOLD[id];
 
 /* recuadro de Inicio: [alto %, base %, ajuste horizontal %, escala, base del dibujo %] — pies abajo y cabeza arriba */
 const HFR={bananey:[112.0,0.0,0.0,1,100.0],bawakey:[100.0,0.0,0.0,1,100.0],byflame:[100.0,0.0,0.1,1,100.0],byhorn:[100.0,0.0,0.0,1,100.0],byrock:[100.0,0.0,0.1,1,100.0],floribelle:[109.9,0.0,0.0,1,100.0],foresteed:[100.0,0.0,0.0,1,100.0],mudhose:[100.0,0.0,-0.1,1,100.0],mudpond:[125.8,0.0,0.0,1,100.0],mudtusk:[103.6,0.0,0.0,1,100.0],napkey:[100.0,0.0,0.0,1,100.0],pyraphim:[108.4,0.0,0.0,1,100.0],pyrixie:[102.0,0.0,0.1,1,100.0],shroomette:[100.0,0.0,0.0,1,100.0],twirlsprout:[100.0,0.0,0.0,1,100.0],wispix:[121.2,0.0,0.0,.8,58.8],zebush:[100.3,-0.3,0.1,1,99.8],zeleaf:[103.6,0.0,-0.1,1,100.0]};
@@ -1172,20 +1174,20 @@ ellip:['Cardio de bajo impacto',['Pies completos sobre los pedales','Empuja y ti
 rower:['Cardio, piernas y espalda',['Orden: piernas, cadera y brazos','Vuelve al revés: brazos, cadera y piernas','Espalda neutra']],
 swim:['Cardio de cuerpo completo',['Cuerpo horizontal y alineado','Brazada larga alternada','Patada constante desde la cadera']],
 rope:['Cardio y coordinación',['Saltos pequeños en la punta de los pies','Gira la cuerda con las muñecas','Codos cerca del cuerpo']],
-hiit:['Cardio intenso',['Abre piernas y brazos al saltar','Cierra en el siguiente salto','Alterna bloques intensos con pausas']],
 dance:['Cardio',['Muévete al ritmo de la música','Usa brazos y piernas','Mantén una intensidad que puedas sostener']],
 stair:['Cardio y glúteos',['Pie completo en el escalón','Torso erguido, sin colgarte de las manillas','Ritmo constante']],
 yoga:['Movilidad y equilibrio',['Pierna adelantada flexionada a 90°','Brazos estirados hacia arriba','Respira profundo en cada postura']],
 stretch:['Flexibilidad',['Estira sin rebotes','Mantén cada posición 20 a 30 segundos','Respira lento y relaja']],
 mobhip:['Movilidad articular',['Círculos amplios y controlados','10 repeticiones por lado','Sin dolor: aumenta el rango de a poco']]};
-const EXIMG=new Set(["arnold", "bbrow", "bench", "bike", "cabrow", "calf", "crunch", "curl", "dbrow", "dead", "dips", "ellip", "facep", "flydb", "goblet", "hammer", "hiit", "hipth", "incdb", "jog", "lat", "latpd", "legcurl", "legext", "legpr", "legrai", "lunge", "mclimb", "mobhip", "ohp", "pecmac", "plank", "pullup", "pushup", "rdl", "rope", "rower", "run", "sbike", "skull", "squat", "stair", "stretch", "tripush", "twist", "walk", "wheel", "yoga"]);
+const EXONE={swim:['Tech. Sgt. Robert A. Whitehead, U.S. Air Force','Defense.gov_News_Photo_000922-F-8217W-009.jpg','dominio público'],dance:[]};
+const EXIMG=new Set(["swim","dance","arnold", "bbrow", "bench", "bike", "cabrow", "calf", "crunch", "curl", "dbrow", "dead", "dips", "ellip", "facep", "flydb", "goblet", "hammer", "hipth", "incdb", "jog", "lat", "latpd", "legcurl", "legext", "legpr", "legrai", "lunge", "mclimb", "mobhip", "ohp", "pecmac", "plank", "pullup", "pushup", "rdl", "rope", "rower", "run", "sbike", "skull", "squat", "stair", "stretch", "tripush", "twist", "walk", "wheel", "yoga"]);
 const exThumb=id=>EXIMG.has(id)?`<img src="ex/${id}-0.jpg" alt="" loading="lazy" class="exth">`:`<span class="exth ph" aria-hidden="true">${esc(((exById(id)||{n:'?'}).n||'?')[0])}</span>`;
 function techModal(id,back){const e=exById(id)||{n:'Ejercicio',cat:''},T=TECH[id],img=EXIMG.has(id);
   modal(`<div class="row sp nw"><div><h2>${esc(e.n)}</h2><span class="sm mut">${esc(e.cat)}${T?' · '+esc(T[0]):''}</span></div><button class="x" id="tx" aria-label="Cerrar">×</button></div>
-   ${img?`<div class="exa"><figure><img src="ex/${id}-0.jpg" alt="${esc(e.n)}: posición inicial"><figcaption>1 · Inicio</figcaption></figure><figure><img src="ex/${id}-1.jpg" alt="${esc(e.n)}: posición final"><figcaption>2 · Final</figcaption></figure></div>`:`<p class="soft sm" style="margin:12px 0">${T?'Este ejercicio no tiene foto de referencia en la base; sigue las indicaciones.':'Ejercicio propio: no tiene foto de referencia.'}</p>`}
+   ${EXONE[id]?`<div class="exa one"><figure><img src="ex/${id}-0.jpg" alt="${esc(e.n)}"></figure></div>`:img?`<div class="exa"><figure><img src="ex/${id}-0.jpg" alt="${esc(e.n)}: posición inicial"><figcaption>1 · Inicio</figcaption></figure><figure><img src="ex/${id}-1.jpg" alt="${esc(e.n)}: posición final"><figcaption>2 · Final</figcaption></figure></div>`:`<p class="soft sm" style="margin:12px 0">${T?'Este ejercicio no tiene foto de referencia en la base; sigue las indicaciones.':'Ejercicio propio: no tiene foto de referencia.'}</p>`}
    <div class="row" style="gap:6px;margin-top:10px"><span class="tag" style="background:var(--${CATSTAT[e.cat]||'atk'})">${SN[CATSTAT[e.cat]]||''}</span>${T?'<span class="sm b">Claves de técnica</span>':''}</div>
    ${T?`<ol class="cues">${T[1].map(c=>`<li>${esc(c)}</li>`).join('')}</ol>`:''}
-   ${img?'<p class="sm mut" style="margin:12px 0 0">Fotos: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">Free Exercise DB</a> (dominio público).</p>':''}`,'Técnica: '+e.n);
+   ${EXONE[id]?(EXONE[id].length?`<p class="sm mut" style="margin:12px 0 0">Foto: ${esc(EXONE[id][0])}, <a href="https://commons.wikimedia.org/wiki/File:${EXONE[id][1]}" target="_blank" rel="noopener">Wikimedia Commons</a> (${EXONE[id][2]}).</p>`:''):img?'<p class="sm mut" style="margin:12px 0 0">Fotos: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">Free Exercise DB</a> (dominio público).</p>':''}`,'Técnica: '+e.n);
   $('#tx').onclick=()=>{back?back():closeM()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tech]');if(!b)return;e.stopPropagation();techModal(b.dataset.tech,b.dataset.w==='r'?drawEditor:null)},true);
 
@@ -1230,10 +1232,10 @@ setInterval(checkRem,20000);document.addEventListener('visibilitychange',()=>{if
 
 /* ================= estado ================= */
 let S=null,demo=false,ref=null,saving=false,pending=false,undo=null,saveT=0;
-function migrate(st){st=mig0(st);if(st.profile&&!LINES[st.profile.line])st.profile.line=OLDLINE[st.profile.line]||'byrock';if(!st.reminders)st.reminders=defRems();st.notifOn=!!st.notifOn;st.rfired=st.rfired||{};st.customFoods=(st.customFoods||[]).map(f=>f.u?f:Object.assign({st:'',u:[[f.por||'1 porción',100]]},f));return st}
+function migrate(st){st=mig0(st);st.customEx=(st.customEx||[]).map(e=>e.cat==='Movilidad'&&e.t==='c'?Object.assign(e,{t:'m'}):e);if(st.profile&&!LINES[st.profile.line])st.profile.line=OLDLINE[st.profile.line]||'byrock';if(!st.reminders)st.reminders=defRems();st.notifOn=!!st.notifOn;st.rfired=st.rfired||{};st.customFoods=(st.customFoods||[]).map(f=>f.u?f:Object.assign({st:'',u:[[f.por||'1 porción',100]]},f));return st}
 function mig0(st){
   if(st.v===2)return st;
-  const map={Caminar:'walk',Correr:'run',Bicicleta:'bike','Natación':'swim',Pesas:'hiit',HIIT:'hiit',Yoga:'yoga',Baile:'dance','Fútbol':'hiit',Otro:'hiit'};
+  const map={Caminar:'walk',Correr:'run',Bicicleta:'bike','Natación':'swim',Pesas:'hiit',HIIT:'jog',Yoga:'yoga',Baile:'dance','Fútbol':'hiit',Otro:'hiit'};
   st.workouts=(st.workouts||[]).map(w=>w.ex?w:{id:w.id||uid(),d:w.d,name:w.type,dur:w.min,ex:[{e:map[w.type]||'hiit',sets:[{min:w.min,km:0,done:true}]}]});
   st.foods=(st.foods||[]).map(f=>Object.assign({qty:1,por:'',p:0,c:0,g:0},f));
   st.goals=(st.goals||[]).map(g=>g.kind==='cal_days_week'?Object.assign(g,{kind:'deficit_week'}):g);
@@ -1279,10 +1281,10 @@ const byDay=(a,d)=>a.filter(x=>x.d===d);
 const eaten=d=>byDay(S.foods,d).reduce((a,f)=>a+f.kcal,0);
 const macros=d=>byDay(S.foods,d).reduce((a,f)=>({p:a.p+(f.p||0),c:a.c+(f.c||0),g:a.g+(f.g||0)}),{p:0,c:0,g:0});
 const macroT=()=>{const t=target(),p=Math.round(Math.min(1.6*cur(),t*.35/4)),g=Math.round(t*.28/9);return{p,g,c:Math.max(0,Math.round((t-p*4-g*9)/4))}};
-const isCardio=x=>x&&x.t==='c';
+const isMinT=t=>t==='c'||t==='m'||t==='cr';
 function wStats(w){let sets=0,vol=0,cmin=0,kcal=0;const pts={atk:0,def:0,spe:0},kg=cur();
   for(const x of w.ex){const e=exById(x.e);if(!e)continue;for(const s of x.sets){if(!s.done)continue;
-    if(e.t==='c'){const m=Number(s.min)||0;cmin+=m;kcal+=e.met*kg*m/60;pts[CATSTAT[e.cat]]+=m/5}
+    if(isMinT(e.t)){const m=Number(s.min)||0;cmin+=m;kcal+=e.met*kg*m/60;pts[CATSTAT[e.cat]]+=m/5}
     else{sets++;vol+=(Number(s.kg)||0)*(Number(s.reps)||0);kcal+=(e.cat==='Core'?3.8:5)*kg*2.5/60;pts[CATSTAT[e.cat]]+=1}}}
   return{sets,vol,cmin,kcal:Math.round(kcal),pts,xp:20+Math.min(30,sets)+Math.min(40,Math.round(cmin*.5))}}
 const burned=d=>byDay(S.workouts,d).reduce((a,w)=>a+wStats(w).kcal,0);
@@ -1413,7 +1415,7 @@ V.dailies=()=>{const d=day,e=eaten(d),b=burned(d),tg=target(),M=macros(d),MT=mac
   </section>
   <section class="grid" style="align-content:start">
    <div class="card"><div class="row sp"><h3>Entrenamiento</h3><span class="sm mut num">${nf(b)} kcal</span></div>
-    ${byDay(S.workouts,d).map(w=>{const s=wStats(w);return`<div class="fi"><div class="grow"><b>${esc(w.name)}</b><small>${w.dur||0} min${s.sets?' · '+s.sets+' series':''}${s.vol?' · '+nf(s.vol)+' kg':''}${s.cmin?' · '+s.cmin+' min cardio':''}</small></div><span class="tag" style="background:var(--yel);color:#1d1b22">+${s.xp} XP</span><button class="x" data-del="workouts" data-i="${esc(w.id)}" aria-label="Borrar">×</button></div>`}).join('')||'<p class="empty">Sin entrenamientos este día.</p>'}
+    ${byDay(S.workouts,d).map(w=>{const s=wStats(w);return`<div class="fi"><div class="grow"><b>${esc(w.name)}</b><small>${w.dur||0} min${s.sets?' · '+s.sets+' series':''}${s.vol?' · '+nf(s.vol)+' kg':''}${s.cmin&&s.cmin!==(w.dur||0)?' · '+s.cmin+' min activos':''}</small></div><span class="tag" style="background:var(--yel);color:#1d1b22">+${s.xp} XP</span><button class="x" data-del="workouts" data-i="${esc(w.id)}" aria-label="Borrar">×</button></div>`}).join('')||'<p class="empty">Sin entrenamientos este día.</p>'}
     <div class="row" style="margin-top:10px">${d===today()?(S.active?`<a class="btn y" href="#entrenos">Continuar entrenamiento en curso</a>`:`<a class="btn" href="#entrenos">Empezar entrenamiento</a>`):''}<button class="btn alt" id="qcar">Registro rápido</button></div></div>
    <div class="card"><div class="row sp"><h3>Hábitos</h3><button class="btn alt sm" id="hman">Editar hábitos</button></div>
     <div style="margin-top:6px">${habits().map(h=>{const v=hN(d,h.id);return`<div class="hb"><div><b>${esc(h.name)}</b><div class="row" style="gap:6px;margin-top:2px"><span class="tag" style="background:var(--${h.stat})">${SN[h.stat]} +${h.pts}</span><span class="sm mut">+${h.xp} XP${h.max>1?' cada vez, hasta '+h.max:''}</span></div></div>
@@ -1520,12 +1522,12 @@ function foodPicker(meal){let cat='rec',sel=null,qty=1,ui=0;
         timer=setTimeout(tick,250)};tick()}
     catch(e){stopCam();scanMsg('No se pudo usar la cámara (permiso denegado o no disponible aquí). Escribe el número bajo las barras.')}};
 }
-function quickLog(){const opts=EXB.filter(e=>e.t==='c').concat(S.customEx.filter(e=>e.t==='c'));
+function quickLog(){const opts=EXB.filter(e=>isMinT(e.t)).concat(S.customEx.filter(e=>isMinT(e.t)));
   modal(`<div class="row sp nw"><h2>Registro rápido</h2><button class="x" id="mx" aria-label="Cerrar">×</button></div><p class="sm mut" style="margin:4px 0 12px">Para cardio o movilidad sin series. Para pesas usa un entrenamiento completo.</p>
-  <form class="f" id="qf"><label style="grid-column:1/-1">Actividad<select id="qa">${EXCAT.filter(c=>c==='Cardio'||c==='Movilidad').map(c=>`<optgroup label="${c}">${opts.filter(e=>e.cat===c).map(e=>`<option value="${esc(e.id)}">${esc(e.n)}</option>`).join('')}</optgroup>`).join('')}</select></label><label>Minutos<input id="qmn" type="number" min="1" max="600" value="30" required></label><label>Distancia km (opcional)<input id="qkm" type="number" min="0" step="0.1" value=""></label><button class="btn" style="grid-column:1/-1">Guardar</button></form><div class="soft sm" id="qe" style="margin-top:12px"></div>`,'Registro rápido');
+  <form class="f" id="qf"><label style="grid-column:1/-1">Actividad<select id="qa">${EXCAT.filter(c=>c==='Cardio'||c==='Movilidad').map(c=>`<optgroup label="${c}">${opts.filter(e=>e.cat===c).map(e=>`<option value="${esc(e.id)}">${esc(e.n)}</option>`).join('')}</optgroup>`).join('')}</select></label><label>Minutos<input id="qmn" type="number" min="1" max="600" value="30" required></label><label id="qkml">Distancia km (opcional)<input id="qkm" type="number" min="0" step="0.1" value=""></label><label id="qrpl">Repeticiones (opcional)<input id="qrp" type="number" min="0" step="1" value=""></label><button class="btn" style="grid-column:1/-1">Guardar</button></form><div class="soft sm" id="qe" style="margin-top:12px"></div>`,'Registro rápido');
   const est=()=>{const w={ex:[{e:$('#qa').value,sets:[{min:Number($('#qmn').value)||0,done:true}]}]},s=wStats(w),x=exById($('#qa').value);$('#qe').innerHTML=`≈ <b class="num">${s.kcal} kcal</b> · <b class="num">+${s.xp} XP</b> · <b>${SN[CATSTAT[x.cat]]} +${r1(s.pts[CATSTAT[x.cat]])}</b>`};
-  $('#qa').onchange=est;$('#qmn').oninput=est;est();$('#mx').onclick=closeM;
-  $('#qf').onsubmit=e=>{e.preventDefault();const id=$('#qa').value,m=Number($('#qmn').value);S.workouts.push({id:uid(),d:day,name:exById(id).n,dur:m,ex:[{e:id,sets:[{min:m,km:Number($('#qkm').value)||0,done:true}]}]});closeM();commit('Actividad registrada')}}
+  const kmv=()=>{const x=exById($('#qa').value);const on=!!x&&x.t==='c',rp=!!x&&x.t==='cr';$('#qkml').style.display=on?'':'none';if(!on)$('#qkm').value='';$('#qrpl').style.display=rp?'':'none';if(!rp)$('#qrp').value=''};$('#qa').onchange=()=>{kmv();est()};$('#qmn').oninput=est;kmv();est();$('#mx').onclick=closeM;
+  $('#qf').onsubmit=e=>{e.preventDefault();const id=$('#qa').value,m=Number($('#qmn').value);S.workouts.push({id:uid(),d:day,name:exById(id).n,dur:m,ex:[{e:id,sets:[exById(id).t==='m'?{min:m,done:true}:exById(id).t==='cr'?{min:m,reps:Number($('#qrp').value)||0,done:true}:{min:m,km:Number($('#qkm').value)||0,done:true}]}]});closeM();commit('Actividad registrada')}}
 function habitManager(){const draw=()=>{modal(`<div class="row sp nw"><h2>Editar hábitos</h2><button class="x" id="mx" aria-label="Cerrar">×</button></div>
   <ul class="list" style="margin-top:10px">${HDEF.map(h=>`<li><span class="grow"><b>${esc(h.name)}</b> <span class="tag" style="background:var(--${h.stat})">${SN[h.stat]}</span></span><button class="btn alt sm" data-hide="${h.id}">${S.hidden.includes(h.id)?'Mostrar':'Ocultar'}</button></li>`).join('')}${S.habits.map(h=>`<li><span class="grow"><b>${esc(h.name)}</b> <span class="tag" style="background:var(--${h.stat})">${SN[h.stat]}</span> <span class="sm mut">+${h.xp} XP</span></span><button class="x" data-rmh="${esc(h.id)}" aria-label="Borrar">×</button></li>`).join('')}</ul>
   <h3 style="margin-top:16px">Nuevo hábito</h3><form class="f" id="hf" style="margin-top:10px"><label style="grid-column:1/-1">Nombre<input id="hn" maxlength="40" required placeholder="Ej: Practicar inglés 20 min"></label><label>Estadística<select id="hs">${STATS.map(s=>`<option value="${s[0]}">${s[1]} · ${s[2]}</option>`).join('')}</select></label><label>XP por vez<input id="hx" type="number" min="5" max="50" value="10"></label><label>Máximo por día<input id="hmx" type="number" min="1" max="10" value="1"></label><button class="btn">Crear</button></form>`,'Editar hábitos');
@@ -1537,16 +1539,16 @@ function habitManager(){const draw=()=>{modal(`<div class="row sp nw"><h2>Editar
 /* ---------- Entrenos (estilo Hevy) ---------- */
 let draft=null;
 function prevSet(e,i){for(let k=S.workouts.length-1;k>=0;k--){const w=S.workouts[k];const x=w.ex.find(z=>z.e===e);if(x&&x.sets[i])return x.sets[i]}return null}
-function setTxt(t,s){if(!s)return'—';const L=v=>Number(v||0).toLocaleString('es-CL');return t==='c'?`${L(s.min)} min${s.km?' · '+L(s.km)+' km':''}`:t==='s'?`${L(s.sec)} s`:t==='bw'?`${s.kg?'+'+L(s.kg)+' kg × ':''}${L(s.reps)}`:`${L(s.kg)} kg × ${L(s.reps)}`}
-function exCard(x,i,mode){const e=exById(x.e)||{n:'Ejercicio',t:'w',cat:''},t=e.t,one=t==='s',live=mode==='a';
-  const f=t==='c'?[['min','min'],['km','km']]:t==='s'?[['sec','seg']]:[['kg',t==='bw'?'+kg':'kg'],['reps','reps']];
+function setTxt(t,s){if(!s)return'—';const L=v=>Number(v||0).toLocaleString('es-CL');return t==='m'?`${L(s.min)} min`:t==='cr'?`${L(s.min)} min${s.reps?' · '+L(s.reps)+' reps':''}`:t==='c'?`${L(s.min)} min${s.km?' · '+L(s.km)+' km':''}`:t==='s'?`${L(s.sec)} s`:t==='bw'?`${s.kg?'+'+L(s.kg)+' kg × ':''}${L(s.reps)}`:`${L(s.kg)} kg × ${L(s.reps)}`}
+function exCard(x,i,mode){const e=exById(x.e)||{n:'Ejercicio',t:'w',cat:''},t=e.t,one=t==='s'||t==='m',live=mode==='a';
+  const f=t==='m'?[['min','min']]:t==='cr'?[['min','min'],['reps','reps']]:t==='c'?[['min','min'],['km','km']]:t==='s'?[['sec','seg']]:[['kg',t==='bw'?'+kg':'kg'],['reps','reps']];
   const cls='sr'+(live?'':' e')+(one?' one':'');
   return`<div class="exc"><div class="row sp nw"><button class="cobtn" data-tech="${esc(x.e)}" data-w="${mode}" aria-label="Ver técnica de ${esc(e.n)}">${exThumb(x.e)}</button><div class="grow"><h3>${esc(e.n)}</h3><span class="sm mut">${esc(e.cat)} · ${SN[CATSTAT[e.cat]]||''}</span></div><button class="x" data-rmx="${i}" data-w="${mode}" aria-label="Quitar ejercicio">×</button></div>
    <div class="sets"><div class="${cls} h"><span>#</span>${live?'<span>Anterior</span>':''}${f.map(z=>`<span style="text-align:center">${z[1]}</span>`).join('')}${live?'<span style="text-align:center">✓</span>':''}<span></span></div>
    ${x.sets.map((s,j)=>`<div class="${cls}${live&&s.done?' dn':''}" id="r${mode}${i}_${j}"><span class="b">${j+1}</span>${live?`<span class="pv">${esc(setTxt(t,prevSet(x.e,j)))}</span>`:''}${f.map(z=>`<input type="number" inputmode="decimal" min="0" step="${z[0]==='kg'?'0.5':z[0]==='km'?'0.1':'1'}" value="${s[z[0]]??''}" data-s="${mode}|${i}|${j}|${z[0]}" aria-label="${z[1]} serie ${j+1}">`).join('')}${live?`<button class="tick" data-tk="${i}|${j}" aria-label="Completar serie ${j+1}" aria-pressed="${!!s.done}">✓</button>`:''}<button class="x" data-rms="${mode}|${i}|${j}" aria-label="Quitar serie">×</button></div>`).join('')}</div>
    <button class="btn alt sm" style="margin-top:8px" data-ads="${mode}|${i}">+ Agregar serie</button></div>`}
 const wObj=m=>m==='a'?S.active:draft;
-function liveSummary(){if(!S.active)return;const s=wStats(S.active);const el=$('#asum');if(el)el.textContent=`${s.sets} series · ${nf(s.vol)} kg${s.cmin?' · '+s.cmin+' min cardio':''} · ≈ +${s.xp} XP`}
+function liveSummary(){if(!S.active)return;const s=wStats(S.active);const el=$('#asum');if(el)el.textContent=(st=>[st?s.sets+' series':'',s.vol?nf(s.vol)+' kg':'',s.cmin||!st?s.cmin+' min':'','≈ +'+s.xp+' XP'])(S.active.ex.some(x=>!isMinT((exById(x.e)||{}).t))).filter(Boolean).join(' · ')}
 V.entrenos=()=>{const A=S.active,mine=S.routines,pre=PRESETS(),hist=[...S.workouts].sort((a,b)=>a.d<b.d?1:-1).slice(0,25);
   const rtCard=(r,own)=>`<div class="rt"><b>${esc(r.name)}</b><p>${esc(r.ex.map(x=>(exById(x.e)||{n:'?'}).n).join(', '))}</p><div class="row"><button class="btn sm" data-go="${esc(r.id)}" ${A?'disabled':''}>Empezar</button>${own?`<button class="btn alt sm" data-ed="${esc(r.id)}">Editar</button><button class="x" data-rmr="${esc(r.id)}" aria-label="Borrar rutina">×</button>`:`<button class="btn alt sm" data-cp="${esc(r.id)}">Copiar a mis rutinas</button>`}</div></div>`;
   return`${A?`<section class="card" style="margin-bottom:20px"><div class="live"><div class="row sp"><div class="grow" style="flex:1 1 260px"><input id="aname" value="${esc(A.name)}" aria-label="Nombre del entrenamiento" style="font:600 22px Fredoka;border-color:transparent;padding-left:0"><div class="sm mut"><span id="atime" class="num">${fmtDur(Date.now()-A.start)}</span> · <span id="asum"></span></div></div><div class="row"><button class="btn alt" id="adis">Descartar</button><button class="btn ok" id="afin">Terminar</button></div></div><div id="aconf"></div></div>
@@ -1554,11 +1556,11 @@ V.entrenos=()=>{const A=S.active,mine=S.routines,pre=PRESETS(),hist=[...S.workou
    :`<div class="row sp" style="margin-bottom:16px"><h2>Entrenos</h2><div class="row"><button class="btn" id="empty">Entrenamiento vacío</button><button class="btn alt" id="newr">Nueva rutina</button></div></div>`}
   <section class="card"><div class="row sp"><h3>Mis rutinas</h3><span class="sm mut">${mine.length} ${mine.length===1?'rutina':'rutinas'}</span></div><div class="rts" style="margin-top:12px">${mine.map(r=>rtCard(r,true)).join('')||'<p class="empty">Crea una rutina o copia una recomendada.</p>'}</div></section>
   ${['Fuerza','Cardio','Core y movilidad'].map(k=>`<section class="card" style="margin-top:20px"><div class="row sp"><h3>Recomendadas: ${k}</h3><span class="tag" style="background:var(--${k==='Fuerza'?'atk':k==='Cardio'?'spe':'def'})">${k==='Fuerza'?'Ataque':k==='Cardio'?'Velocidad':'Defensa'}</span></div><div class="rts" style="margin-top:12px">${pre.filter(r=>r.kind===k).map(r=>rtCard(r,false)).join('')}</div></section>`).join('')}
-  <section class="card" style="margin-top:20px"><h3>Historial</h3><ul class="list" style="margin-top:8px">${hist.map(w=>{const s=wStats(w);return`<li><span class="grow"><b>${esc(w.name)}</b><br><span class="sm mut">${esc(fmtD(w.d))} · ${w.dur||0} min${s.sets?' · '+s.sets+' series':''}${s.vol?' · '+nf(s.vol)+' kg':''}${s.cmin?' · '+s.cmin+' min cardio':''}</span></span><span class="tag" style="background:var(--yel);color:#1d1b22">+${s.xp}</span><button class="btn alt sm" data-sv="${esc(w.id)}">Guardar como rutina</button><button class="x" data-del="workouts" data-i="${esc(w.id)}" aria-label="Borrar">×</button></li>`}).join('')||'<li class="empty">Aún no registras entrenamientos.</li>'}</ul></section>
+  <section class="card" style="margin-top:20px"><h3>Historial</h3><ul class="list" style="margin-top:8px">${hist.map(w=>{const s=wStats(w);return`<li><span class="grow"><b>${esc(w.name)}</b><br><span class="sm mut">${esc(fmtD(w.d))} · ${w.dur||0} min${s.sets?' · '+s.sets+' series':''}${s.vol?' · '+nf(s.vol)+' kg':''}${s.cmin&&s.cmin!==(w.dur||0)?' · '+s.cmin+' min activos':''}</span></span><span class="tag" style="background:var(--yel);color:#1d1b22">+${s.xp}</span><button class="btn alt sm" data-sv="${esc(w.id)}">Guardar como rutina</button><button class="x" data-del="workouts" data-i="${esc(w.id)}" aria-label="Borrar">×</button></li>`}).join('')||'<li class="empty">Aún no registras entrenamientos.</li>'}</ul></section>
   <section class="card" style="margin-top:20px"><div class="row sp"><h3>Biblioteca de ejercicios</h3><button class="btn alt sm" id="newex">Crear ejercicio</button></div><div class="chips" style="margin-top:10px">${EXCAT.map(c=>`<button class="chip" data-lib="${c}" aria-pressed="${c===libCat}">${c}</button>`).join('')}</div>
-   <ul class="list" style="margin-top:8px">${EXB.concat(S.customEx).filter(e=>e.cat===libCat).map(e=>{const best=bestOf(e);return`<li><button class="cobtn" data-tech="${esc(e.id)}" aria-label="Ver técnica de ${esc(e.n)}">${exThumb(e.id)}</button><span class="grow"><b>${esc(e.n)}</b><br><span class="sm mut">${e.t==='c'?'minutos y km':e.t==='s'?'segundos':e.t==='bw'?'repeticiones (peso opcional)':'kg × repeticiones'}${best?' · mejor: '+esc(best):''}</span></span><span class="tag" style="background:var(--${CATSTAT[e.cat]})">${SN[CATSTAT[e.cat]]}</span></li>`}).join('')}</ul></section>`};
+   <ul class="list" style="margin-top:8px">${EXB.concat(S.customEx).filter(e=>e.cat===libCat).map(e=>{const best=bestOf(e);return`<li><button class="cobtn" data-tech="${esc(e.id)}" aria-label="Ver técnica de ${esc(e.n)}">${exThumb(e.id)}</button><span class="grow"><b>${esc(e.n)}</b><br><span class="sm mut">${e.t==='c'?'minutos y km':e.t==='m'?'minutos':e.t==='cr'?'minutos y repeticiones':e.t==='s'?'segundos':e.t==='bw'?'repeticiones (peso opcional)':'kg × repeticiones'}${best?' · mejor: '+esc(best):''}</span></span><span class="tag" style="background:var(--${CATSTAT[e.cat]})">${SN[CATSTAT[e.cat]]}</span></li>`}).join('')}</ul></section>`};
 let libCat='Pecho';
-function bestOf(e){let b=null,bv=-1;for(const w of S.workouts)for(const x of w.ex)if(x.e===e.id)for(const s of x.sets){if(!s.done)continue;const v=e.t==='c'?(s.min||0):e.t==='s'?(s.sec||0):(Number(s.kg)||0)*1000+(Number(s.reps)||0);if(v>bv){bv=v;b=s}}return b?setTxt(e.t,b):''}
+function bestOf(e){let b=null,bv=-1;for(const w of S.workouts)for(const x of w.ex)if(x.e===e.id)for(const s of x.sets){if(!s.done)continue;const v=isMinT(e.t)?(s.min||0):e.t==='s'?(s.sec||0):(Number(s.kg)||0)*1000+(Number(s.reps)||0);if(v>bv){bv=v;b=s}}return b?setTxt(e.t,b):''}
 const clone=o=>JSON.parse(JSON.stringify(o));
 function startW(r){S.active={name:r?r.name:'Entrenamiento',start:Date.now(),d:today(),ex:r?clone(r.ex).map(x=>({e:x.e,sets:x.sets.map(s=>Object.assign(s,{done:false}))})):[]};save();location.hash='entrenos';render();scrollTo(0,0)}
 post.entrenos=()=>{const A=S.active;
@@ -1600,8 +1602,8 @@ function drawEditor(){modal(`<div class="row sp nw"><h2>${S.routines.some(r=>r.i
   $('#rn').oninput=e=>draft.name=e.target.value;$('#mx').onclick=()=>{draft=null;closeM()};
   $('#radd').onclick=()=>exPicker(id=>{draft.ex.push({e:id,sets:[sDef(id),sDef(id),sDef(id)]});drawEditor()},drawEditor);
   $('#rsave').onclick=()=>{if(!draft.name.trim()){$('#rn').focus();return}if(!draft.ex.length)return;const i=S.routines.findIndex(r=>r.id===draft.id);i<0?S.routines.push(draft):S.routines[i]=draft;draft=null;closeM();commit('Rutina guardada')}}
-function newExercise(){modal(`<div class="row sp nw"><h2>Crear ejercicio</h2><button class="x" id="mx" aria-label="Cerrar">×</button></div><form class="f" id="nf" style="margin-top:12px"><label style="grid-column:1/-1">Nombre<input id="nn" maxlength="50" required></label><label>Categoría<select id="nc">${EXCAT.map(c=>`<option>${c}</option>`).join('')}</select></label><label>Se registra en<select id="nt"><option value="w">kg × repeticiones</option><option value="bw">repeticiones</option><option value="s">segundos</option><option value="c">minutos y km</option></select></label><button class="btn">Crear</button></form>`,'Crear ejercicio');
-  $('#mx').onclick=closeM;$('#nc').onchange=e=>{if(e.target.value==='Cardio'||e.target.value==='Movilidad')$('#nt').value='c'};
+function newExercise(){modal(`<div class="row sp nw"><h2>Crear ejercicio</h2><button class="x" id="mx" aria-label="Cerrar">×</button></div><form class="f" id="nf" style="margin-top:12px"><label style="grid-column:1/-1">Nombre<input id="nn" maxlength="50" required></label><label>Categoría<select id="nc">${EXCAT.map(c=>`<option>${c}</option>`).join('')}</select></label><label>Se registra en<select id="nt"><option value="w">kg × repeticiones</option><option value="bw">repeticiones</option><option value="s">segundos</option><option value="c">minutos y km</option><option value="m">solo minutos</option></select></label><button class="btn">Crear</button></form>`,'Crear ejercicio');
+  $('#mx').onclick=closeM;$('#nc').onchange=e=>{if(e.target.value==='Cardio')$('#nt').value='c';if(e.target.value==='Movilidad')$('#nt').value='m'};
   $('#nf').onsubmit=e=>{e.preventDefault();const cat=$('#nc').value;S.customEx.push({id:'x'+uid(),n:$('#nn').value.trim(),cat,t:$('#nt').value,met:cat==='Cardio'?6:2.5});libCat=cat;closeM();commit('Ejercicio creado')}}
 
 /* ---------- Progreso ---------- */
